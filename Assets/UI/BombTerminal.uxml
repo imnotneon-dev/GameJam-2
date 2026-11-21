@@ -4,16 +4,7 @@
 
     <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
 
-        <ui:VisualElement name="os-window" class="os-window">
-
-            <ui:VisualElement name="title-bar" class="title-bar">
-                <ui:VisualElement name="title-icon" class="title-bar__icon" />
-                <ui:Label name="title-label" class="title-bar__title" text="DEFUSE.EXE  -  Totally Helpful OS (Not Responding)" />
-                <ui:VisualElement class="title-bar__spacer" />
-                <ui:Button name="win-min" class="win-button" text="_" />
-                <ui:Button name="win-max" class="win-button" text="O" />
-                <ui:Button name="win-close" class="win-button win-button--close" text="X" />
-            </ui:VisualElement>
+        <ui:VisualElement name="os-window" class="shell" picking-mode="Ignore">
 
             <ui:VisualElement name="hud" class="hud">
                 <ui:VisualElement name="fake-timer-box" class="hud__timer-box">
@@ -39,28 +30,24 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement name="tab-bar" class="tab-bar">
-                <ui:Button name="tab-keypad" class="tab tab--active" text="1 OVERRIDE" />
-                <ui:Button name="tab-wires" class="tab" text="2 WIRING" />
-                <ui:Button name="tab-freq" class="tab" text="3 FREQUENCY" />
-                <ui:Button name="tab-sysinfo" class="tab tab--sys" text="i SYS INFO" />
-            </ui:VisualElement>
+            <ui:VisualElement name="desktop" class="desktop" picking-mode="Ignore">
 
-            <ui:VisualElement name="content" class="content">
-
-                <ui:VisualElement name="page-keypad" class="page page--active">
-                    <ui:Label class="page__title" text="STEP 1: Enter the 4-digit override code" />
-                    <ui:VisualElement class="keypad-layout">
-                        <ui:VisualElement class="keypad-left">
-                            <ui:VisualElement name="keypad-display" class="keypad-display">
-                                <ui:Label name="keypad-digit-0" class="keypad-digit" text="_" />
-                                <ui:Label name="keypad-digit-1" class="keypad-digit" text="_" />
-                                <ui:Label name="keypad-digit-2" class="keypad-digit" text="_" />
-                                <ui:Label name="keypad-digit-3" class="keypad-digit" text="_" />
-                            </ui:VisualElement>
-                            <ui:Label name="keypad-hint-label" class="hint" text="Hint: the keys are totally staying where they are. Promise." />
-                            <ui:Label name="keypad-attempts-label" class="hint hint--small" text="" />
+                <ui:VisualElement name="page-keypad" class="win win--keypad win--closed" style="left: 80px; top: 30px;">
+                    <ui:VisualElement name="page-keypad-titlebar" class="win__titlebar">
+                        <ui:VisualElement class="win__icon" />
+                        <ui:Label class="win__title" text="override_code.exe" />
+                        <ui:Button name="page-keypad-close" class="win__close" text="_" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="win__body">
+                        <ui:Label class="page__title" text="Enter the 4-digit override code" />
+                        <ui:VisualElement name="keypad-display" class="keypad-display">
+                            <ui:Label name="keypad-digit-0" class="keypad-digit" text="_" />
+                            <ui:Label name="keypad-digit-1" class="keypad-digit" text="_" />
+                            <ui:Label name="keypad-digit-2" class="keypad-digit" text="_" />
+                            <ui:Label name="keypad-digit-3" class="keypad-digit" text="_" />
                         </ui:VisualElement>
+                        <ui:Label name="keypad-hint-label" class="hint" text="Hint: the keys are totally staying where they are. Promise." />
+                        <ui:Label name="keypad-attempts-label" class="hint hint--small" text="" />
                         <ui:VisualElement name="keypad-grid" class="keypad-grid">
                             <ui:Button name="key-0" class="key" text="0" />
                             <ui:Button name="key-1" class="key" text="1" />
@@ -78,107 +65,138 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <ui:VisualElement name="page-wires" class="page">
-                    <ui:Label class="page__title" text="STEP 2: Snip the correct wire" />
-                    <ui:VisualElement class="wires-layout">
-                        <ui:VisualElement name="wires-board" class="wires-board">
-                            <ui:VisualElement name="wire-0" class="wire wire--red">
-                                <ui:Label name="wire-0-label" class="wire__label wire__label--red" text="RED" />
-                                <ui:VisualElement class="wire__plug" />
-                                <ui:VisualElement class="wire__half wire__half--a" />
-                                <ui:VisualElement class="wire__half wire__half--b" />
-                                <ui:VisualElement class="wire__plug" />
+                <ui:VisualElement name="page-wires" class="win win--wires win--closed" style="left: 640px; top: 60px;">
+                    <ui:VisualElement name="page-wires-titlebar" class="win__titlebar win__titlebar--orange">
+                        <ui:VisualElement class="win__icon" />
+                        <ui:Label class="win__title" text="wire_helper_pro.exe" />
+                        <ui:Button name="page-wires-close" class="win__close" text="_" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="win__body">
+                        <ui:Label class="page__title" text="Snip the correct wire" />
+                        <ui:VisualElement class="wires-layout">
+                            <ui:VisualElement name="wires-board" class="wires-board">
+                                <ui:VisualElement name="wire-0" class="wire wire--red">
+                                    <ui:Label name="wire-0-label" class="wire__label wire__label--red" text="RED" />
+                                    <ui:VisualElement class="wire__plug" />
+                                    <ui:VisualElement class="wire__half wire__half--a" />
+                                    <ui:VisualElement class="wire__half wire__half--b" />
+                                    <ui:VisualElement class="wire__plug" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="wire-1" class="wire wire--blue">
+                                    <ui:Label name="wire-1-label" class="wire__label wire__label--blue" text="BLUE" />
+                                    <ui:VisualElement class="wire__plug" />
+                                    <ui:VisualElement class="wire__half wire__half--a" />
+                                    <ui:VisualElement class="wire__half wire__half--b" />
+                                    <ui:VisualElement class="wire__plug" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="wire-2" class="wire wire--green">
+                                    <ui:Label name="wire-2-label" class="wire__label wire__label--green" text="GREEN" />
+                                    <ui:VisualElement class="wire__plug" />
+                                    <ui:VisualElement class="wire__half wire__half--a" />
+                                    <ui:VisualElement class="wire__half wire__half--b" />
+                                    <ui:VisualElement class="wire__plug" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="wire-3" class="wire wire--yellow">
+                                    <ui:Label name="wire-3-label" class="wire__label wire__label--yellow" text="YELLOW" />
+                                    <ui:VisualElement class="wire__plug" />
+                                    <ui:VisualElement class="wire__half wire__half--a" />
+                                    <ui:VisualElement class="wire__half wire__half--b" />
+                                    <ui:VisualElement class="wire__plug" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="wire-4" class="wire wire--purple">
+                                    <ui:Label name="wire-4-label" class="wire__label wire__label--purple" text="PURPLE" />
+                                    <ui:VisualElement class="wire__plug" />
+                                    <ui:VisualElement class="wire__half wire__half--a" />
+                                    <ui:VisualElement class="wire__half wire__half--b" />
+                                    <ui:VisualElement class="wire__plug" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
-                            <ui:VisualElement name="wire-1" class="wire wire--blue">
-                                <ui:Label name="wire-1-label" class="wire__label wire__label--blue" text="BLUE" />
-                                <ui:VisualElement class="wire__plug" />
-                                <ui:VisualElement class="wire__half wire__half--a" />
-                                <ui:VisualElement class="wire__half wire__half--b" />
-                                <ui:VisualElement class="wire__plug" />
-                            </ui:VisualElement>
-                            <ui:VisualElement name="wire-2" class="wire wire--green">
-                                <ui:Label name="wire-2-label" class="wire__label wire__label--green" text="GREEN" />
-                                <ui:VisualElement class="wire__plug" />
-                                <ui:VisualElement class="wire__half wire__half--a" />
-                                <ui:VisualElement class="wire__half wire__half--b" />
-                                <ui:VisualElement class="wire__plug" />
-                            </ui:VisualElement>
-                            <ui:VisualElement name="wire-3" class="wire wire--yellow">
-                                <ui:Label name="wire-3-label" class="wire__label wire__label--yellow" text="YELLOW" />
-                                <ui:VisualElement class="wire__plug" />
-                                <ui:VisualElement class="wire__half wire__half--a" />
-                                <ui:VisualElement class="wire__half wire__half--b" />
-                                <ui:VisualElement class="wire__plug" />
-                            </ui:VisualElement>
-                            <ui:VisualElement name="wire-4" class="wire wire--purple">
-                                <ui:Label name="wire-4-label" class="wire__label wire__label--purple" text="PURPLE" />
-                                <ui:VisualElement class="wire__plug" />
-                                <ui:VisualElement class="wire__half wire__half--a" />
-                                <ui:VisualElement class="wire__half wire__half--b" />
-                                <ui:VisualElement class="wire__plug" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
 
-                        <ui:VisualElement name="wires-info" class="wires-info">
-                            <ui:Label class="wires-info__heading" text="Wire Safety Indicators" />
-                            <ui:VisualElement name="led-row" class="led-row">
-                                <ui:VisualElement name="led-0" class="led led--on" />
-                                <ui:VisualElement name="led-1" class="led led--off" />
-                                <ui:VisualElement name="led-2" class="led led--warn" />
+                            <ui:VisualElement name="wires-info" class="wires-info">
+                                <ui:Label class="wires-info__heading" text="Wire Safety Indicators" />
+                                <ui:VisualElement name="led-row" class="led-row">
+                                    <ui:VisualElement name="led-0" class="led led--on" />
+                                    <ui:VisualElement name="led-1" class="led led--off" />
+                                    <ui:VisualElement name="led-2" class="led led--warn" />
+                                </ui:VisualElement>
+                                <ui:Label name="wires-rule-label" class="hint" text="Rule: cut the wire that is NOT lying." />
+                                <ui:Label name="wires-serial-label" class="hint hint--small" text="Serial: DX-0000" />
+                                <ui:Label name="wires-cut-label" class="hint hint--small" text="Wires cut: 0" />
                             </ui:VisualElement>
-                            <ui:Label name="wires-rule-label" class="hint" text="Rule: cut the wire that is NOT lying. (Green means off. Off means green.)" />
-                            <ui:Label name="wires-serial-label" class="hint hint--small" text="Serial: DX-0000" />
-                            <ui:Label name="wires-cut-label" class="hint hint--small" text="Wires cut: 0" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <ui:VisualElement name="page-freq" class="page">
-                    <ui:Label class="page__title" text="STEP 3: Calibrate, then confirm" />
-                    <ui:VisualElement class="freq-layout">
-                        <ui:VisualElement name="freq-panel" class="freq-panel">
-                            <ui:VisualElement class="freq-panel__row">
-                                <ui:Label name="freq-target-label" class="freq__target" text="TARGET: ??? MHz" />
-                                <ui:Label name="freq-readout-label" class="freq__readout" text="050.0 MHz" />
+                <ui:VisualElement name="page-freq" class="win win--freq win--closed" style="left: 300px; top: 220px;">
+                    <ui:VisualElement name="page-freq-titlebar" class="win__titlebar win__titlebar--mint">
+                        <ui:VisualElement class="win__icon" />
+                        <ui:Label class="win__title" text="calibrate_everything.exe" />
+                        <ui:Button name="page-freq-close" class="win__close" text="_" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="win__body">
+                        <ui:Label class="page__title" text="Calibrate, then confirm" />
+                        <ui:VisualElement class="freq-layout">
+                            <ui:VisualElement name="freq-panel" class="freq-panel">
+                                <ui:VisualElement class="freq-panel__row">
+                                    <ui:Label name="freq-target-label" class="freq__target" text="TARGET: ??? MHz" />
+                                    <ui:Label name="freq-readout-label" class="freq__readout" text="050.0 MHz" />
+                                </ui:VisualElement>
+                                <ui:Slider name="freq-slider" class="freq-slider" low-value="0" high-value="100" value="50" />
+                                <ui:Label name="freq-status-label" class="hint" text="Signal: perfectly fine (the readout never lies)" />
                             </ui:VisualElement>
-                            <ui:Slider name="freq-slider" class="freq-slider" low-value="0" high-value="100" value="50" />
-                            <ui:Label name="freq-status-label" class="hint" text="Signal: perfectly fine (the readout never lies)" />
-                        </ui:VisualElement>
 
-                        <ui:VisualElement name="confirm-area" class="confirm-area">
-                            <ui:Label name="confirm-taunt-label" class="confirm__taunt" text="Go on. Click it. I dare you." />
-                            <ui:Button name="confirm-button" class="confirm-button" text="CONFIRM DEFUSAL" />
+                            <ui:VisualElement name="confirm-area" class="confirm-area">
+                                <ui:Label name="confirm-taunt-label" class="confirm__taunt" text="Go on. Click it. I dare you." />
+                                <ui:Button name="confirm-button" class="confirm-button" text="CONFIRM DEFUSAL" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <ui:VisualElement name="page-sysinfo" class="page">
-                    <ui:Label class="page__title" text="SYSTEM INFO" />
-                    <ui:VisualElement class="sys-layout">
-                        <ui:VisualElement name="sys-card" class="sys-card">
-                            <ui:Label class="sys__caption" text="Boot diagnostics (nothing important here)" />
-                            <ui:Label name="real-timer-label" class="sys__real-timer" text="05:00" />
-                            <ui:VisualElement name="real-timer-bar" class="sys__bar">
-                                <ui:VisualElement name="real-timer-fill" class="sys__bar-fill" />
+                <ui:VisualElement name="page-sysinfo" class="win win--sysinfo win--closed" style="left: 520px; top: 120px;">
+                    <ui:VisualElement name="page-sysinfo-titlebar" class="win__titlebar win__titlebar--pink">
+                        <ui:VisualElement class="win__icon" />
+                        <ui:Label class="win__title" text="sysinfo.log" />
+                        <ui:Button name="page-sysinfo-close" class="win__close" text="_" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="win__body">
+                        <ui:Label class="page__title" text="SYSTEM INFO" />
+                        <ui:VisualElement class="sys-layout">
+                            <ui:VisualElement name="sys-card" class="sys-card">
+                                <ui:Label class="sys__caption" text="Boot diagnostics (nothing important here)" />
+                                <ui:Label name="real-timer-label" class="sys__real-timer" text="05:00" />
+                                <ui:VisualElement name="real-timer-bar" class="sys__bar">
+                                    <ui:VisualElement name="real-timer-fill" class="sys__bar-fill" />
+                                </ui:VisualElement>
+                                <ui:Label name="real-timer-caption" class="hint hint--small" text="Uptime remaining before the thing goes boom" />
                             </ui:VisualElement>
-                            <ui:Label name="real-timer-caption" class="hint hint--small" text="Uptime remaining before the thing goes boom" />
-                        </ui:VisualElement>
 
-                        <ui:ScrollView name="manual-scroll" class="manual" mode="Vertical">
-                            <ui:Label class="manual__heading" text="OPERATOR MANUAL (v0.0.1 draft, probably wrong)" />
-                            <ui:Label name="manual-code" class="manual__entry" text="Override code: ????" />
-                            <ui:Label name="manual-wires" class="manual__entry" text="Wires: ????" />
-                            <ui:Label name="manual-freq" class="manual__entry" text="Frequency: ????" />
-                            <ui:Label name="manual-fineprint" class="manual__fineprint" text="Fine print: the management is not responsible for explosions, feelings, or loss of limbs." />
-                        </ui:ScrollView>
+                            <ui:ScrollView name="manual-scroll" class="manual" mode="Vertical">
+                                <ui:Label class="manual__heading" text="OPERATOR MANUAL (draft, probably wrong)" />
+                                <ui:Label name="manual-code" class="manual__entry" text="Override code: ????" />
+                                <ui:Label name="manual-wires" class="manual__entry" text="Wires: ????" />
+                                <ui:Label name="manual-freq" class="manual__entry" text="Frequency: ????" />
+                                <ui:Label name="manual-fineprint" class="manual__fineprint" text="Fine print: management is not responsible for explosions, feelings, or loss of limbs." />
+                            </ui:ScrollView>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
             </ui:VisualElement>
+
+            <ui:VisualElement name="taskbar" class="taskbar">
+                <ui:Label name="start-label" class="taskbar__start" text="START" />
+                <ui:VisualElement name="tab-bar" class="tab-bar">
+                    <ui:Button name="tab-keypad" class="tab" text="1 OVERRIDE" />
+                    <ui:Button name="tab-wires" class="tab" text="2 WIRING" />
+                    <ui:Button name="tab-freq" class="tab" text="3 FREQUENCY" />
+                    <ui:Button name="tab-sysinfo" class="tab tab--sys" text="i SYS INFO" />
+                </ui:VisualElement>
+                <ui:Label name="clock-label" class="taskbar__clock" text="11:59 PM" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="popup-blocker" class="popup-blocker" />
-
         <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
 
         <ui:VisualElement name="fx-glitch" class="fx-glitch" picking-mode="Ignore">
@@ -197,7 +215,7 @@
             <ui:Label name="boot-controls-label" class="boot__controls" text="Mouse: click buttons   |   Move the mouse to peek around" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="result-overlay" class="overlay result-overlay">
+        <ui:VisualElement name="result-overlay" class="overlay result-overlay overlay--gone">
             <ui:Label name="result-title" class="result__title" text="BOOM!" />
             <ui:Label name="result-subtitle" class="result__subtitle" text="The OS wins again." />
             <ui:Button name="result-restart-button" class="boot__button" text="TRY AGAIN" />

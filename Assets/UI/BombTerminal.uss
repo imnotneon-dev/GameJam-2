@@ -608,7 +608,7 @@
 .popup__close--tiny:hover { scale: 1 1; }
 .popup__close--ghost { opacity: 0.25; }
 .popup__close--ghost:hover { opacity: 0.25; scale: 1 1; }
-.popup__close--runner { } 
+.popup__close--runner { }   
 .popup__close--decoy { background-color: var(--yellow); color: var(--ink); }
 .popup__close--decoy:hover { background-color: var(--yellow); scale: 1.1 1.1; }
 
@@ -763,7 +763,7 @@
     transition: opacity 0.35s ease-out;
 }
 .overlay--hidden { opacity: 0; }
-.overlay--gone   { display: none; }  
+.overlay--gone   { display: none; }   
 
 .boot__title {
     font-size: 110px;
@@ -805,13 +805,148 @@
 .result-overlay--win  .result__title { color: var(--mint); }
 .result-overlay--lose { background-color: rgba(120, 10, 10, 0.92); }
 
-/* -------------------------------------------------------------------------
-   FONT (OPTIONAL) - a rounded display font sells the cartoon look.
-   1. Import a TTF (e.g. an OFL font) -> right-click > Create > Text > Font Asset.
-   2. Uncomment and fix the path below. Applies to the whole UI.
-   ------------------------------------------------------------------------- */
-/*
-.screen, .unity-label, .unity-button, .popup {
-    -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/YourFont SDF.asset");
+.screen { align-items: stretch; justify-content: flex-start; }
+
+.shell {
+    flex-grow: 1;
+    flex-direction: column;
+    transition: translate 0.05s linear, rotate 0.05s linear;
 }
-*/
+.desktop { flex-grow: 1; }
+
+/* ---- Taskbar ---- */
+.taskbar {
+    flex-direction: row;
+    align-items: center;
+    height: 70px;
+    flex-shrink: 0;
+    padding-left: 12px;
+    padding-right: 16px;
+    background-color: var(--ink);
+    border-top-width: 5px;
+    border-color: var(--purple);
+}
+.taskbar__start {
+    padding: 8px 20px;
+    margin-right: 14px;
+    background-color: var(--mint);
+    border-width: 4px;
+    border-bottom-width: 8px;
+    border-color: var(--white);
+    border-radius: 14px;
+    color: var(--ink);
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+.taskbar .tab-bar {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+    padding: 0px;
+    background-color: rgba(0, 0, 0, 0);
+    border-bottom-width: 0px;
+}
+.taskbar .tab {
+    height: 48px;
+    margin-right: 10px;
+    border-width: 4px;
+    border-bottom-width: 8px;
+    border-radius: 14px;
+}
+.taskbar__clock { color: var(--yellow); font-size: 22px; -unity-font-style: bold; }
+
+.win {
+    position: absolute;
+    width: 560px;
+    background-color: var(--window);
+    border-width: 5px;
+    border-bottom-width: 10px;
+    border-color: var(--ink);
+    border-radius: 18px;
+    overflow: hidden;
+    scale: 1 1;
+    opacity: 1;
+    transition: scale 0.28s ease-out-back, opacity 0.2s ease-out;
+}
+.win--closed   { display: none; }
+.win--enter    { scale: 0.85 0.85; opacity: 0; }
+.win--dragging { scale: 1.015 1.015; }
+.win--keypad   { width: 520px; }
+.win--wires    { width: 780px; }
+.win--freq     { width: 760px; }
+.win--sysinfo  { width: 800px; }
+
+.win__titlebar {
+    flex-direction: row;
+    align-items: center;
+    height: 42px;
+    padding-left: 10px;
+    padding-right: 8px;
+    background-color: var(--sky-dark);
+    border-bottom-width: 4px;
+    border-color: var(--ink);
+}
+.win__titlebar--orange { background-color: var(--orange); }
+.win__titlebar--mint   { background-color: var(--mint-dark); }
+.win__titlebar--pink   { background-color: var(--pink); }
+.win__icon {
+    width: 22px;
+    height: 22px;
+    margin-right: 8px;
+    background-color: var(--yellow);
+    border-width: 3px;
+    border-color: var(--ink);
+    border-radius: 11px;
+}
+.win__title {
+    flex-grow: 1;
+    color: var(--white);
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: var(--ink);
+}
+.win__close {
+    width: 30px;
+    height: 30px;
+    background-color: var(--yellow);
+    border-width: 3px;
+    border-color: var(--ink);
+    border-radius: 8px;
+    font-size: 16px;
+    transition: scale 0.12s ease-out-back, background-color 0.1s ease-out;
+}
+.win__close:hover { background-color: var(--white); scale: 1.1 1.1; }
+.win__body { padding: 10px 16px 16px 16px; }
+
+.win .page__title { font-size: 24px; }
+.win .hint { font-size: 17px; -unity-text-align: middle-center; margin-top: 6px; }
+.win .hint--small { font-size: 14px; }
+
+.win .keypad-display { flex-direction: row; justify-content: center; }
+.win .keypad-digit { width: 84px; height: 100px; margin: 5px; font-size: 62px; }
+.win .keypad-grid { width: 372px; align-self: center; margin-top: 8px; }
+.win .key { width: 112px; height: 68px; margin: 5px; font-size: 32px; }
+
+.win .wires-layout { flex-direction: row; }
+.win .wires-board { flex-grow: 1; margin-right: 14px; }
+.win .wire { height: 54px; margin-bottom: 6px; }
+.win .wire__label { width: 120px; font-size: 22px; }
+.win .wires-info { width: 270px; padding: 12px; }
+.win .wires-info .hint { -unity-text-align: upper-left; }
+.win .wires-info__heading { font-size: 19px; }
+
+.win .freq-layout { flex-direction: column; }
+.win .freq-panel { height: 176px; }
+.win .freq__target { font-size: 22px; }
+.win .freq__readout { font-size: 34px; min-width: 200px; }
+.win .confirm-area { flex-grow: 0; height: 210px; }
+.win .confirm-button { left: 230px; top: 100px; width: 280px; height: 64px; font-size: 22px; }
+
+.win .sys-layout { flex-direction: row; }
+.win .sys-card { width: 330px; }
+.win .sys__real-timer { font-size: 56px; }
+.win .manual { height: 300px; }
+
+.captcha-check__box { transition: translate 0.2s ease-out-back, background-color 0.1s ease-out; }
