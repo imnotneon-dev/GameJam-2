@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+
+    <Style src="BombTerminal.uss" />
+
+    <ui:VisualElement name="popup" class="popup">
+        <ui:VisualElement name="popup-titlebar" class="popup__titlebar">
+            <ui:VisualElement name="popup-icon" class="popup__icon" />
+            <ui:Label name="popup-title" class="popup__title" text="Warning" />
+            <ui:Button name="popup-close" class="popup__close" text="X" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="popup-body" class="popup__body">
+            <ui:Label name="popup-message" class="popup__text" text="Something terrible is happening." />
+            <ui:VisualElement name="popup-content" class="popup__content" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="popup-buttons" class="popup__buttons" />
+    </ui:VisualElement>
+</ui:UXML>
