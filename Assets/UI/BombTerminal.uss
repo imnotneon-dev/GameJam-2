@@ -950,3 +950,22 @@
 .win .manual { height: 300px; }
 
 .captcha-check__box { transition: translate 0.2s ease-out-back, background-color 0.1s ease-out; }
+
+.doom {
+    height: 26px;
+    margin-top: 6px;
+    background-color: var(--white);
+    border-width: 4px;
+    border-color: var(--white);
+    border-radius: 13px;
+    overflow: hidden;
+}
+.doom__fill { height: 100%; width: 0%; background-color: var(--purple); }
+.doom__label {
+    position: absolute;
+    left: 0px; right: 0px; top: 0px; bottom: 0px;
+    -unity-text-align: middle-center;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--ink);
+}

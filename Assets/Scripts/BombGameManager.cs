@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
 public enum GameState { Boot, Playing, Won, Lost }
-public enum DefuseModule { Keypad, Wires, Frequency }
+public enum DefuseModule { Keypad, Wires, Frequency, Chroma, BigButton }
 public enum SfxId
 {
     PopupChime, ErrorBuzzer, UiHover, UiClick, Dodge, KeyPress, KeysShuffle,
@@ -15,7 +15,7 @@ public enum SfxId
 public class BombGameManager : MonoBehaviour
 {
     [Header("Rules")]
-    [SerializeField] private float realTimeSeconds = 300f;
+    [SerializeField] private float realTimeSeconds = 180f;
     [SerializeField] private int maxStrikes = 3;
     [SerializeField] private float strikePenaltySeconds = 15f;
     [SerializeField] private float popupPenaltySeconds = 8f;
@@ -56,6 +56,7 @@ public class BombGameManager : MonoBehaviour
     [SerializeField] private AudioClip explosionClip;
     [SerializeField] private AudioClip tickClip;
     [SerializeField] private AudioClip musicLoop;
+
     public GameState State { get; private set; } = GameState.Boot;
     public float RealTimeRemaining { get; private set; }
     public float RealTimeTotal => realTimeSeconds;
@@ -64,7 +65,8 @@ public class BombGameManager : MonoBehaviour
     public int MaxStrikes => maxStrikes;
     public float Difficulty01 =>
         State == GameState.Playing ? Mathf.Clamp01(1f - RealTimeRemaining / realTimeSeconds) : 0f;
-    private readonly bool[] _modulesDone = new bool[3];
+
+    private readonly bool[] _modulesDone = new bool[5];
     private readonly Dictionary<SfxId, AudioClip> _clips = new Dictionary<SfxId, AudioClip>();
     private float _elapsed;
     private float _tickTimer;
@@ -92,6 +94,7 @@ public class BombGameManager : MonoBehaviour
         if (tickClip == null) tickClip = Tone("tick", 1100f, 900f, 0.04f, 0.5f);
 
         RealTimeRemaining = realTimeSeconds;
+        ResetAllParticles();
     }
 
     private void Start()
@@ -105,7 +108,7 @@ public class BombGameManager : MonoBehaviour
             popups.OnTaskProgress += HandleTaskProgress;
             popups.OnAllTasksCompleted += CheckWin;
         }
-        if (smoke != null) smoke.Stop();
+        ResetAllParticles();
         if (warningLight != null) warningLight.intensity = 0f;
     }
 
@@ -138,7 +141,7 @@ public class BombGameManager : MonoBehaviour
         if (!_lowTime && RealTimeRemaining <= lowTimeThreshold)
         {
             _lowTime = true;
-            if (smoke != null) smoke.Play();
+            if (smoke != null) smoke.Play(true);
             if (ui != null) ui.SetDanger(true);
         }
 
@@ -203,19 +206,25 @@ public class BombGameManager : MonoBehaviour
         Strikes++;
         RealTimeRemaining -= strikePenaltySeconds;
 
+        bool fatal = Strikes >= maxStrikes || RealTimeRemaining <= 0f;
+        if (ui != null) ui.OnStrike(Strikes, reason, fatal);
+
+        if (fatal)
+        {
+            if (RealTimeRemaining < 0f) RealTimeRemaining = 0f;
+            Lose(Strikes >= maxStrikes ? "Too many oopsies." : "The penalty ate your last seconds.");
+            return;
+        }
+
         PlaySfx(SfxId.ErrorBuzzer);
         PlaySparks(false);
         if (cameraFx != null) cameraFx.Shake(0.6f, 0.45f);
-        if (ui != null) ui.OnStrike(Strikes, reason);
-
-        if (Strikes >= maxStrikes) Lose("Too many oopsies.");
-        else if (RealTimeRemaining <= 0f) { RealTimeRemaining = 0f; Lose("The penalty ate your last seconds."); }
     }
 
     public void PlaySparks(bool wireCut)
     {
         ParticleSystem ps = wireCut ? sparksWire : sparksError;
-        if (ps != null) ps.Play();
+        TriggerParticle(ps);
         PlaySfx(SfxId.Spark);
     }
 
@@ -236,6 +245,36 @@ public class BombGameManager : MonoBehaviour
         return centiseconds ? $"{m:00}:{s:00}.{cs:00}" : $"{m:00}:{s:00}";
     }
 
+    [ContextMenu("Test Explosion")]
+    private void DebugExplode()
+    {
+        if (Application.isPlaying) Lose("Test explosion");
+    }
+
+    private void ResetAllParticles()
+    {
+        StopAndClearParticle(sparksWire);
+        StopAndClearParticle(sparksError);
+        StopAndClearParticle(smoke);
+        StopAndClearParticle(explosion);
+    }
+
+    private static void StopAndClearParticle(ParticleSystem ps)
+    {
+        if (ps == null) return;
+        var main = ps.main;
+        main.playOnAwake = false;
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
+    private static void TriggerParticle(ParticleSystem ps)
+    {
+        if (ps == null) return;
+        if (!ps.gameObject.activeInHierarchy) ps.gameObject.SetActive(true);
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.Play(true);
+    }
+
     private void UpdateFakeTimer()
     {
         float v = 60f - (_elapsed * fakeTimerSpeed) % 60f;
@@ -247,11 +286,17 @@ public class BombGameManager : MonoBehaviour
     {
         if (State != GameState.Playing) return;
         RealTimeRemaining -= popupPenaltySeconds;
+        if (RealTimeRemaining <= 0f)
+        {
+            RealTimeRemaining = 0f;
+            Lose("A pop-up finished you off.");
+            return;
+        }
+
         PlaySfx(SfxId.ErrorBuzzer);
         PlaySparks(false);
         if (cameraFx != null) cameraFx.Shake(0.3f, 0.3f);
         if (ui != null) ui.OnTimePenalty(reason);
-        if (RealTimeRemaining <= 0f) { RealTimeRemaining = 0f; Lose("A pop-up finished you off."); }
     }
 
     private void HandleTaskProgress(int done, int required)
@@ -284,11 +329,11 @@ public class BombGameManager : MonoBehaviour
         _loseReason = reason;
         EndRun();
 
-        if (explosion != null) explosion.Play();
+        TriggerParticle(explosion);
         PlaySfx(SfxId.Explosion);
         if (cameraFx != null) cameraFx.Shake(1f, 1.4f);
         if (ui != null) ui.OnExplode();
-        Invoke(nameof(ShowLoseScreen), 0.9f);
+        Invoke(nameof(ShowLoseScreen), 2.2f);
     }
 
     private void ShowLoseScreen()
@@ -303,10 +348,12 @@ public class BombGameManager : MonoBehaviour
             popups.StopSpawning();
             popups.CloseAll();
         }
-        if (smoke != null && State == GameState.Won) smoke.Stop();
+        if (smoke != null && State == GameState.Won)
+            smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         if (warningLight != null) warningLight.intensity = 0f;
         if (musicSource != null) musicSource.Stop();
     }
+
     private AudioSource NewSource(string childName, float spatialBlend)
     {
         var go = new GameObject(childName);

@@ -18,6 +18,10 @@
                         <ui:VisualElement name="fake-progress-fill" class="progress__fill" />
                         <ui:Label name="fake-progress-label" class="progress__label" text="Defusal progress: 99%" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="doom-bar" class="doom">
+                        <ui:VisualElement name="doom-fill" class="doom__fill" />
+                        <ui:Label name="doom-label" class="doom__label" text="Loading happiness..." />
+                    </ui:VisualElement>
                 </ui:VisualElement>
 
                 <ui:VisualElement name="strikes" class="hud__strikes">

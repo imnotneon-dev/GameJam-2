@@ -21,17 +21,12 @@ public class AdversarialPopupManager : MonoBehaviour
     [SerializeField] private AudioClip successSfx;
 
     [Header("Spawning")]
-    [SerializeField] private bool autoStart = true;
-    [SerializeField] private float firstDelay = 1.5f;
     [SerializeField] private Vector2 spawnInterval = new Vector2(2.5f, 5.5f);
     [SerializeField] private int maxOpen = 7;
     [SerializeField, Range(0f, 1f)] private float difficulty = 0.2f;
 
     [Header("Task pop-ups")]
     [SerializeField] private int tasksRequired = 3;
-
-    [Header("Testing")]
-    [SerializeField] private bool hideOverlaysOnStart = true;
 
     public event Action<string> OnPenalty;
     public event Action<int, int> OnTaskProgress;
@@ -72,6 +67,7 @@ public class AdversarialPopupManager : MonoBehaviour
         new Color(0.30f, 0.79f, 0.94f), new Color(1.00f, 0.82f, 0.25f), new Color(0.24f, 0.86f, 0.59f),
         new Color(1.00f, 0.55f, 0.26f), new Color(0.78f, 0.70f, 1.00f)
     };
+
     private void Start()
     {
         if (uiDocument == null) uiDocument = GetComponent<UIDocument>();
@@ -91,14 +87,6 @@ public class AdversarialPopupManager : MonoBehaviour
             enabled = false;
             return;
         }
-
-        if (hideOverlaysOnStart)
-        {
-            root.Q<VisualElement>("boot-overlay")?.AddToClassList("overlay--gone");
-            root.Q<VisualElement>("result-overlay")?.AddToClassList("overlay--gone");
-        }
-
-        if (autoStart) StartSpawning(firstDelay);
     }
 
     private void Update()
@@ -128,6 +116,7 @@ public class AdversarialPopupManager : MonoBehaviour
     {
         foreach (Popup p in new List<Popup>(_open)) Close(p);
     }
+
     public void ConfigureAudio(AudioSource source, AudioClip chime, AudioClip buzzer, AudioClip click, AudioClip successClip)
     {
         if (sfxSource == null) sfxSource = source;
@@ -142,6 +131,7 @@ public class AdversarialPopupManager : MonoBehaviour
         _tasksCompleted = 0;
         OnTaskProgress?.Invoke(0, tasksRequired);
     }
+
     public void SpawnError(string title, string message)
     {
         if (_layer == null) return;
@@ -152,7 +142,7 @@ public class AdversarialPopupManager : MonoBehaviour
 
     public void SpawnKind(PopupKind kind)
     {
-        if (_layer == null || _open.Count >= 12) return; 
+        if (_layer == null || _open.Count >= 12) return;
         switch (kind)
         {
             case PopupKind.Virus: BuildVirus(); break;
@@ -169,6 +159,7 @@ public class AdversarialPopupManager : MonoBehaviour
 
     [ContextMenu("Spawn Random Popup")]
     private void DebugSpawn() { SpawnKind(PickKind()); }
+
     private float NextInterval()
     {
         float a = Random.Range(spawnInterval.x, spawnInterval.y);
@@ -189,7 +180,8 @@ public class AdversarialPopupManager : MonoBehaviour
         switch (kind)
         {
             case PopupKind.Update: return CloseStyle.Countdown;
-            case PopupKind.Error: return CloseStyle.Normal;
+            case PopupKind.Error:
+            case PopupKind.FakeCaptcha: return CloseStyle.Normal;
             case PopupKind.Ad:
                 return Pick(new[] { CloseStyle.Decoy, CloseStyle.Tiny, CloseStyle.Ghost, CloseStyle.Runner });
         }
@@ -223,6 +215,7 @@ public class AdversarialPopupManager : MonoBehaviour
             default: return "virus";
         }
     }
+
     private Popup Spawn(PopupKind kind, string title, string message)
     {
         VisualElement root = popupTemplate.Instantiate().Q<VisualElement>("popup");
@@ -246,11 +239,11 @@ public class AdversarialPopupManager : MonoBehaviour
         p.Message.text = message;
         p.Message.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
 
-        _layer.Add(root); 
+        _layer.Add(root);
         PlaceRandomly(root, wide ? 520f : 400f);
 
         root.RegisterCallback<PointerDownEvent>(_ => root.BringToFront(), TrickleDown.TrickleDown);
-        MakeDraggable(p, kind == PopupKind.Ad ? 0.35f : 1f); 
+        MakeDraggable(p, kind == PopupKind.Ad ? 0.35f : 1f);
         ConfigureClose(p, PickCloseStyle(kind));
 
         _open.Add(p);
@@ -285,6 +278,7 @@ public class AdversarialPopupManager : MonoBehaviour
         };
         root.RegisterCallback(clamp);
     }
+
     private void MakeDraggable(Popup p, float follow)
     {
         VisualElement bar = p.Root.Q<VisualElement>("popup-titlebar");
@@ -327,6 +321,7 @@ public class AdversarialPopupManager : MonoBehaviour
             p.Root.RemoveFromClassList("popup--dragging");
         });
     }
+
     private void ConfigureClose(Popup p, CloseStyle style)
     {
         Button close = p.Root.Q<Button>("popup-close");
@@ -455,6 +450,7 @@ public class AdversarialPopupManager : MonoBehaviour
             OnBlockingChanged?.Invoke(any);
         }
     }
+
     private void BuildVirus()
     {
         string[] titles = { "!! VIRUS ALERT !!", "Antivirus Pro 2007", "SECURITY WARNING" };
@@ -575,28 +571,38 @@ public class AdversarialPopupManager : MonoBehaviour
 
         var row = new VisualElement();
         row.AddToClassList("captcha-check");
+        row.pickingMode = PickingMode.Ignore;
+
         var box = new VisualElement();
         box.AddToClassList("captcha-check__box");
+        box.pickingMode = PickingMode.Position;
+
         var label = new Label("I am not a robot");
         label.AddToClassList("popup__text");
+        label.pickingMode = PickingMode.Ignore;
+
         row.Add(box);
         row.Add(label);
         p.Content.Add(row);
 
         Label status = MakeText("", true);
+        status.pickingMode = PickingMode.Ignore;
         p.Content.Add(status);
 
         int clicks = 0;
         bool failedOnce = false;
         bool busy = false;
 
-        box.RegisterCallback<ClickEvent>(_ =>
+        box.RegisterCallback<ClickEvent>(e =>
         {
-            if (busy) return;
+            e.StopPropagation();
+            if (busy || p.Done) return;
             clicks++;
-            if (clicks <= 2)
+
+            if (!failedOnce && clicks <= 2)
             {
-                box.style.translate = new Translate(Random.Range(60f, 230f), Random.Range(-4f, 4f));
+                box.style.translate = new Translate(Random.Range(55f, 175f), Random.Range(-3f, 3f));
+                box.BringToFront();
                 status.text = clicks == 1 ? "Too slow." : "Almost...";
                 Play(clickSfx, 0.5f);
                 return;
@@ -609,15 +615,15 @@ public class AdversarialPopupManager : MonoBehaviour
 
             VisualElement bar = MakeProgress(out VisualElement fill);
             p.Content.Add(bar);
-            RunProgress(fill, 1.6f, false, () =>
+            RunProgress(fill, failedOnce ? 0.9f : 1.3f, false, () =>
             {
+                if (p.Done) return;
                 bar.RemoveFromHierarchy();
                 if (!failedOnce)
                 {
                     failedOnce = true;
-                    status.text = "Verification failed. Please try again.";
+                    status.text = "Verification failed. Click the box once more to retry.";
                     box.RemoveFromClassList("captcha-check__box--on");
-                    clicks = 0;
                     busy = false;
                     Play(errorBuzzer);
                 }
