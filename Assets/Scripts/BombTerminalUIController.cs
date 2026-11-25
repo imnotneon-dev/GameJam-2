@@ -11,6 +11,9 @@ public class BombTerminalUIController : MonoBehaviour
     [SerializeField] private BombGameManager game;
     [SerializeField] private AdversarialPopupManager popups;
 
+    [Header("Intro camera")]
+    [SerializeField] private float introRevealDelay = 3f;
+
     [Header("Puzzle tuning")]
     [SerializeField] private int confirmDodges = 1;
     [SerializeField] private float freqTolerance = 2.4f;
@@ -146,8 +149,21 @@ public class BombTerminalUIController : MonoBehaviour
         if (uiDocument == null) uiDocument = GetComponent<UIDocument>();
         if (uiDocument == null) { Debug.LogError("BombTerminalUIController: assign the UIDocument.", this); enabled = false; return; }
         _root = uiDocument.rootVisualElement;
+        _root.style.backgroundColor = new StyleColor(Color.clear);
 
         BindShell();
+        if (_shell != null)
+        {
+            _shell.style.display = DisplayStyle.None;
+            _shell.style.backgroundColor = new StyleColor(Color.clear);
+            _shell.style.backgroundImage = StyleKeyword.None;
+        }
+        if (_desktop != null)
+        {
+            _desktop.style.backgroundColor = new StyleColor(Color.clear);
+            _desktop.style.backgroundImage = StyleKeyword.None;
+        }
+
         BuildChromaModule();
         BuildBigButtonModule();
         BindWindows();
@@ -156,6 +172,13 @@ public class BombTerminalUIController : MonoBehaviour
         BindFrequency();
         BindOverlays();
         GeneratePuzzle();
+
+        if (_bootOverlay != null)
+        {
+            _bootOverlay.style.display = DisplayStyle.Flex;
+            _bootOverlay.style.backgroundColor = new StyleColor(Color.clear);
+            _bootOverlay.style.backgroundImage = StyleKeyword.None;
+        }
 
         _root.Query<Button>().ForEach(b => b.RegisterCallback<PointerEnterEvent>(_ => Sfx(SfxId.UiHover)));
 
@@ -1352,13 +1375,54 @@ public class BombTerminalUIController : MonoBehaviour
         }
     }
 
-    public void OnGameStarted()
+    public void OnGameStarted(float overrideDelay = -1f)
     {
-        _bootOverlay.AddToClassList("overlay--hidden");
-        _bootOverlay.schedule.Execute(() => _bootOverlay.AddToClassList("overlay--gone")).ExecuteLater(400);
+        if (_bootOverlay != null)
+        {
+            _bootOverlay.AddToClassList("overlay--hidden");
+            _bootOverlay.AddToClassList("overlay--gone");
+            _bootOverlay.style.display = DisplayStyle.None;
+        }
+
         ResetTimers();
-        OpenWindow("keypad");
         SetStatus("Welcome! Please enjoy your stay. (You have 5 minutes.)");
+
+        float delay = overrideDelay >= 0f ? overrideDelay : introRevealDelay;
+        long delayMs = (long)(Mathf.Max(0f, delay) * 1000f);
+
+        if (_shell != null && delayMs > 0)
+        {
+            _shell.schedule.Execute(() =>
+            {
+                if (game != null && game.State == GameState.Playing)
+                {
+                    _shell.style.display = DisplayStyle.Flex;
+                    _shell.style.backgroundColor = new StyleColor(Color.clear);
+                    _shell.style.backgroundImage = StyleKeyword.None;
+                    if (_desktop != null)
+                    {
+                        _desktop.style.backgroundColor = new StyleColor(Color.clear);
+                        _desktop.style.backgroundImage = StyleKeyword.None;
+                    }
+                    OpenWindow("keypad");
+                }
+            }).ExecuteLater(delayMs);
+        }
+        else
+        {
+            if (_shell != null)
+            {
+                _shell.style.display = DisplayStyle.Flex;
+                _shell.style.backgroundColor = new StyleColor(Color.clear);
+                _shell.style.backgroundImage = StyleKeyword.None;
+            }
+            if (_desktop != null)
+            {
+                _desktop.style.backgroundColor = new StyleColor(Color.clear);
+                _desktop.style.backgroundImage = StyleKeyword.None;
+            }
+            OpenWindow("keypad");
+        }
     }
 
     public void OnStrike(int strikes, string reason, bool fatal = false)
@@ -1400,18 +1464,14 @@ public class BombTerminalUIController : MonoBehaviour
         if (on) SetStatus("Why is it so smoky in here? Anyway, you are doing GREAT.");
     }
 
-    public void OnExplode()
+    public void TriggerSnapshotFlash()
     {
         FlashScreen(false);
-        Shake(0.3f);
-        GlitchBurst(0.25f);
-        if (_shell != null)
-        {
-            _shell.schedule.Execute(() =>
-            {
-                _shell.style.display = DisplayStyle.None;
-            }).ExecuteLater(250);
-        }
+    }
+
+    public void OnExplode()
+    {
+        if (_shell != null) _shell.style.display = DisplayStyle.None;
     }
 
     public void ShowResult(bool win, string subtitle)
@@ -1422,6 +1482,15 @@ public class BombTerminalUIController : MonoBehaviour
             _resultOverlay.RemoveFromClassList("result-overlay--win");
             _resultOverlay.RemoveFromClassList("result-overlay--lose");
             _resultOverlay.style.backgroundColor = new StyleColor(Color.clear);
+            _resultOverlay.style.backgroundImage = StyleKeyword.None;
+            _resultOverlay.style.justifyContent = Justify.FlexEnd;
+            _resultOverlay.style.paddingTop = 0;
+            _resultOverlay.style.paddingBottom = 48;
+            _resultOverlay.style.borderTopWidth = 0;
+            _resultOverlay.style.borderBottomWidth = 0;
+            _resultOverlay.style.borderLeftWidth = 0;
+            _resultOverlay.style.borderRightWidth = 0;
+
             _resultTitle.style.display = DisplayStyle.None;
             _resultSub.style.display = DisplayStyle.None;
         }
@@ -1429,6 +1498,8 @@ public class BombTerminalUIController : MonoBehaviour
         {
             _resultOverlay.EnableInClassList("result-overlay--win", true);
             _resultOverlay.EnableInClassList("result-overlay--lose", false);
+            _resultTitle.style.display = DisplayStyle.Flex;
+            _resultSub.style.display = DisplayStyle.Flex;
             _resultTitle.text = "DEFUSED!";
             _resultSub.text = subtitle;
         }
