@@ -22179,9 +22179,9 @@ MonoBehaviour:
   clickSfx: {fileID: 0}
   successSfx: {fileID: 0}
   spawnInterval: {x: 2.5, y: 5.5}
-  maxOpen: 7
-  difficulty: 0.2
-  tasksRequired: 3
+  maxOpen: 20
+  difficulty: 1
+  tasksRequired: 10
 --- !u!4 &1119792568
 Transform:
   m_ObjectHideFlags: 0
@@ -22241,19 +22241,19 @@ MonoBehaviour:
   tickSource: {fileID: 0}
   musicSource: {fileID: 0}
   popupChime: {fileID: 8300000, guid: 74e1dfbfafcd3de429153dc3add7f552, type: 3}
-  errorBuzzer: {fileID: 0}
+  errorBuzzer: {fileID: 8300000, guid: 89e6bc608da7b47d4914f3d9c2484e48, type: 3}
   uiHover: {fileID: 0}
-  uiClick: {fileID: 0}
-  dodge: {fileID: 0}
+  uiClick: {fileID: 8300000, guid: ffb159a21c8a04135a5616979c828fab, type: 3}
+  dodge: {fileID: 8300000, guid: 2c5292ba5cf254919a6b9e2b18e04f49, type: 3}
   keyPress: {fileID: 0}
   keysShuffle: {fileID: 0}
   wireSnip: {fileID: 0}
   spark: {fileID: 0}
   success: {fileID: 0}
   victory: {fileID: 0}
-  explosionClip: {fileID: 0}
+  explosionClip: {fileID: 8300000, guid: 1fd31868d68903d4f9e2c4a3b7ef98f3, type: 3}
   tickClip: {fileID: 0}
-  musicLoop: {fileID: 8300000, guid: 66e3d95b64bd0b14fb0c624417f979e3, type: 3}
+  musicLoop: {fileID: 8300000, guid: 386b504ffa81a114ea707394ff86ba3f, type: 3}
 --- !u!114 &1119792570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22270,7 +22270,7 @@ MonoBehaviour:
   game: {fileID: 1119792569}
   popups: {fileID: 1119792567}
   introRevealDelay: 1.15
-  confirmDodges: 4
+  confirmDodges: 20
   freqTolerance: 1.2
   tabScrambleEvery: {x: 14, y: 22}
   tabLockEvery: {x: 25, y: 40}
