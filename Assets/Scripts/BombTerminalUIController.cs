@@ -238,6 +238,38 @@ public class BombTerminalUIController : MonoBehaviour
         _doomLabel = _root.Q<Label>("doom-label");
         _doomWaves = Random.Range(5, 11);
         for (int i = 0; i < 3; i++) _strikes[i] = _root.Q<VisualElement>("strike-" + i);
+
+        _doomFill = _root.Q<VisualElement>("doom-fill");
+        _doomLabel = _root.Q<Label>("doom-label");
+        _doomWaves = Random.Range(5, 11);
+        for (int i = 0; i < 3; i++) _strikes[i] = _root.Q<VisualElement>("strike-" + i);
+
+        VisualElement taskbar = _root.Q<VisualElement>("taskbar");
+        if (taskbar != null)
+        {
+            var taskbarQuit = new Button(() => { if (game != null) game.QuitGame(); }) { text = "EXIT" };
+            taskbarQuit.style.height = 48;
+            taskbarQuit.style.marginLeft = 14;
+            taskbarQuit.style.paddingLeft = 18;
+            taskbarQuit.style.paddingRight = 18;
+            taskbarQuit.style.backgroundColor = new Color(1.00f, 0.31f, 0.51f);
+            taskbarQuit.style.color = Color.white;
+            taskbarQuit.style.fontSize = 20;
+            taskbarQuit.style.unityFontStyleAndWeight = FontStyle.Bold;
+            taskbarQuit.style.borderTopWidth = 4;
+            taskbarQuit.style.borderLeftWidth = 4;
+            taskbarQuit.style.borderRightWidth = 4;
+            taskbarQuit.style.borderBottomWidth = 8;
+            taskbarQuit.style.borderTopColor = Color.white;
+            taskbarQuit.style.borderLeftColor = Color.white;
+            taskbarQuit.style.borderRightColor = Color.white;
+            taskbarQuit.style.borderBottomColor = Color.white;
+            taskbarQuit.style.borderTopLeftRadius = 14;
+            taskbarQuit.style.borderTopRightRadius = 14;
+            taskbarQuit.style.borderBottomLeftRadius = 14;
+            taskbarQuit.style.borderBottomRightRadius = 14;
+            taskbar.Add(taskbarQuit);
+        }
     }
 
     private void BuildChromaModule()
@@ -485,8 +517,26 @@ public class BombTerminalUIController : MonoBehaviour
         _resultTitle = _root.Q<Label>("result-title");
         _resultSub = _root.Q<Label>("result-subtitle");
 
-        _root.Q<Button>("boot-start-button").clicked += () => { if (game != null) game.StartGame(); };
-        _root.Q<Button>("result-restart-button").clicked += () => { if (game != null) game.RestartGame(); };
+        Button startBtn = _root.Q<Button>("boot-start-button");
+        startBtn.clicked += () => { if (game != null) game.StartGame(); };
+        _bootOverlay.Insert(_bootOverlay.IndexOf(startBtn) + 1, MakeQuitButton());
+
+        Button restartBtn = _root.Q<Button>("result-restart-button");
+        restartBtn.clicked += () => { if (game != null) game.RestartGame(); };
+        _resultOverlay.Insert(_resultOverlay.IndexOf(restartBtn) + 1, MakeQuitButton());
+    }
+
+    private Button MakeQuitButton()
+    {
+        var quitBtn = new Button(() => { if (game != null) game.QuitGame(); }) { text = "QUIT GAME" };
+        quitBtn.AddToClassList("boot__button");
+        quitBtn.style.width = 260;
+        quitBtn.style.height = 60;
+        quitBtn.style.marginTop = 14;
+        quitBtn.style.fontSize = 24;
+        quitBtn.style.backgroundColor = new Color(1.00f, 0.31f, 0.51f);
+        quitBtn.style.color = Color.white;
+        return quitBtn;
     }
 
     private void BindWindows()

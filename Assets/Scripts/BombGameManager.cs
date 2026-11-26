@@ -228,6 +228,16 @@ public class BombGameManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
+    public void QuitGame()
+    {
+        PlaySfx(SfxId.UiClick);
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
     public void ReportModuleComplete(DefuseModule module)
     {
         if (State != GameState.Playing) return;
